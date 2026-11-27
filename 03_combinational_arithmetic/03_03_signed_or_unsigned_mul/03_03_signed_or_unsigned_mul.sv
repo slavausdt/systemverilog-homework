@@ -50,7 +50,19 @@ module signed_or_unsigned_mul
 (
   input  [    n - 1:0] a, b,
   input                signed_mul,
-  output [2 * n - 1:0] res
+  output logic [2 * n - 1:0] res
 );
+always_comb 
+begin
+  if (signed_mul==0)
+    res=unsigned'(a) * unsigned'(b);
+  else 
+    res= signed'(a) * signed'(b);
+end
+/* logic signed [n:0] a_ext, b_ext;
+    assign a_ext = {signed_mul ? a[n-1] : 1'b0, a};
+    assign b_ext = {signed_mul ? b[n-1] : 1'b0, b};
+assign res = a_ext*b_ext; */
+
 
 endmodule

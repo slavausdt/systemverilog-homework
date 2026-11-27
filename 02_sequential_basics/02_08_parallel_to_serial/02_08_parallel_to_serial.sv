@@ -17,6 +17,36 @@ module parallel_to_serial
     output logic               serial_valid,
     output logic               serial_data
 );
+   
+   logic [$clog2(width):0] bit_count;
+    logic [width - 1:0]     shift_reg;
+
+    always_ff @ (posedge clk)
+        if (rst) 
+        begin
+            bit_count      <='0;
+            shift_reg      <='0;
+        end
+        else 
+        begin
+            if  (parallel_valid & (bit_count == '0))
+                begin
+                bit_count      <= width - 1;
+                 shift_reg  <= parallel_data >> 1;
+                end
+            
+            else if (bit_count != '0)
+                begin
+                bit_count <= bit_count - 1'd1;
+                shift_reg <= shift_reg >> 1;
+                end
+        end
+assign busy         = bit_count != 0;
+assign serial_valid = parallel_valid | bit_count != 0;
+assign serial_data  = parallel_valid ? parallel_data[0] : shift_reg[0];
+
+endmodule
+   
     // Task:
     // Implement a module that converts multi-bit parallel value to the single-bit serial data.
     //
@@ -28,6 +58,3 @@ module parallel_to_serial
     //
     // Note:
     // Check the waveform diagram in the README for better understanding.
-
-
-endmodule

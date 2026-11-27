@@ -57,6 +57,26 @@ module serial_comparator_most_significant_first
   // The module should also use the clk and rst inputs.
   //
   // See the testbench for the output format ($display task).
+/* ходы модуля `a` и `b` - это биты двух многобитных чисел `A` и `B`, причем старшие биты чисел идут первыми.
+Выходы модуля `a_less_b`, `a_eq_b` и `a_greater_b` должны показывать отношение между числами `A` и `B`.
+Модуль также должен учитывать входы `clk` и `rst`. */
 
+logic prev_a_eq_b, prev_a_less_b;
+
+  assign a_eq_b      = prev_a_eq_b & (a == b);
+  assign a_less_b    = (prev_a_less_b) |  (~ a & b) & (prev_a_eq_b)  ;
+  assign a_greater_b = (~ a_eq_b) & (~ a_less_b);
+
+  always_ff @ (posedge clk)
+    if (rst) 
+    begin
+      prev_a_eq_b   <= '1;
+      prev_a_less_b <= '0;
+    end
+    else
+    begin
+      prev_a_eq_b   <= a_eq_b;
+      prev_a_less_b <= a_less_b;
+    end
 
 endmodule

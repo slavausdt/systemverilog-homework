@@ -18,10 +18,22 @@ endmodule
 
 module signed_add_with_overflow
 (
-  input  [3:0] a, b,
-  output [3:0] sum,
-  output       overflow
+  input  logic [3:0] a, b,
+  output logic [3:0] sum,
+  output logic  overflow
 );
+assign sum = a + b;
+
+always_comb
+begin
+  if (~a[3] & ~b[3])
+     overflow = sum[3] ? 1'b1 : 1'b0 ;
+  else if (a[3] & b[3])
+     overflow = sum[3] ? 1'b0 : 1'b1 ;
+  else
+     overflow = 0 ;
+end
+
 
   // Task:
   //

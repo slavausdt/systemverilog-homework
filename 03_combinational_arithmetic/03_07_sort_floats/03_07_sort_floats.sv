@@ -74,6 +74,52 @@ module sort_three_floats (
     output                         err
 );
 
+
+ logic u0_less_or_equal_u1;
+ logic err1;
+ 
+    f_less_or_equal uou1 (
+    .a   ( unsorted [0] ),
+    .b   ( unsorted [1] ),
+    .res ( u0_less_or_equal_u1 ),
+    .err ( err1 )
+);
+
+logic u0_less_or_equal_u2;
+logic err2;
+f_less_or_equal u0u2 (
+    .a   ( unsorted [0] ),
+    .b   ( unsorted [2] ),
+    .res ( u0_less_or_equal_u2 ),
+    .err ( err2 )
+);
+
+logic u1_less_or_equal_u2;
+logic err3;
+f_less_or_equal u1u2 (
+    .a   ( unsorted [1] ),
+    .b   ( unsorted [2] ),
+    .res ( u1_less_or_equal_u2 ),
+    .err ( err3 )
+);
+ assign err = err1 | err2 | err3;
+
+always_comb begin
+  casez ({u0_less_or_equal_u1, u0_less_or_equal_u2, u1_less_or_equal_u2 })
+    3'b01?: sorted = { unsorted[1], unsorted[0], unsorted[2] } ; 
+    3'b10?: sorted = { unsorted[2], unsorted[0], unsorted[1] } ;
+    3'b1?1: sorted = { unsorted[0], unsorted[1], unsorted[2] } ; 
+    3'b0?0: sorted = { unsorted[2], unsorted[1], unsorted[0] } ;
+    3'b?10: sorted = { unsorted[0], unsorted[2], unsorted[1] } ; 
+    3'b?01: sorted = { unsorted[1], unsorted[2], unsorted[0] } ;
+    
+    default: sorted = unsorted  ;
+  endcase
+end
+
+
+
+
     // Task:
     // Implement a module that accepts three Floating-Point numbers and outputs them in the increasing order.
     // The module should be combinational with zero latency.
